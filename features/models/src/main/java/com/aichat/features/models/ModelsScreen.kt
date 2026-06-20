@@ -202,7 +202,9 @@ fun ModelsScreen(
 
             // Create chat button
             Button(
-                onClick = { viewModel.createChat { chatId -> onModelSelected(chatId) } },
+                onClick = {
+                    viewModel.createChat { chatId -> onModelSelected(chatId) }
+                },
                 enabled = uiState.selectedModelForCreate != null && !uiState.isLoading,
                 modifier = Modifier
                     .fillMaxWidth()

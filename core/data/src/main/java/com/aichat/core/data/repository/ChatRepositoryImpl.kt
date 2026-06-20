@@ -21,16 +21,21 @@ class ChatRepositoryImpl @Inject constructor(
         return chatDao.getAllChats().map { entities -> entities.map { it.toDomain() } }
     }
 
+    override fun getChatsByProfileId(profileId: String): Flow<List<ChatDomain>> {
+        return chatDao.getChatsByProfileId(profileId).map { entities -> entities.map { it.toDomain() } }
+    }
+
     override suspend fun getChatById(id: String): ChatDomain? {
         return chatDao.getChatById(id)?.toDomain()
     }
 
-    override suspend fun createChat(provider: AiProvider, modelId: String): ChatDomain {
+    override suspend fun createChat(provider: AiProvider, modelId: String, profileId: String): ChatDomain {
         val chat = ChatDomain(
             id = UUID.randomUUID().toString(),
             title = "New Chat",
             provider = provider,
-            modelId = modelId
+            modelId = modelId,
+            profileId = profileId
         )
         chatDao.insertChat(chat.toEntity())
         return chat

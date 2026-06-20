@@ -22,7 +22,8 @@ class ModelsViewModel @Inject constructor(
     private val getModelsUseCase: GetModelsUseCase,
     private val createChatUseCase: CreateChatUseCase,
     private val modelRepository: ModelRepository,
-    private val settingsDataStore: SettingsDataStore
+    private val settingsDataStore: SettingsDataStore,
+    private val profileRepository: com.aichat.core.domain.repository.ProfileRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ModelsUiState())
@@ -30,6 +31,15 @@ class ModelsViewModel @Inject constructor(
 
     init {
         loadModels()
+        observeActiveProfile()
+    }
+
+    private fun observeActiveProfile() {
+        viewModelScope.launch {
+            profileRepository.getActiveProfile().collect { profile ->
+                _uiState.value = _uiState.value.copy(activeProfileId = profile?.id)
+            }
+        }
     }
 
     fun selectProvider(provider: AiProvider) {
@@ -71,8 +81,9 @@ class ModelsViewModel @Inject constructor(
 
     fun createChat(onChatCreated: (chatId: String) -> Unit) {
         val model = _uiState.value.selectedModelForCreate ?: return
+        val profileId = _uiState.value.activeProfileId ?: return
         viewModelScope.launch {
-            val chat = createChatUseCase(model.provider, model.id)
+            val chat = createChatUseCase(model.provider, model.id, profileId)
             onChatCreated(chat.id)
         }
     }

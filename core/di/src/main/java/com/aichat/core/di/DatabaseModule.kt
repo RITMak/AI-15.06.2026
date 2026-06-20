@@ -8,6 +8,7 @@ import com.aichat.core.database.dao.ContextSettingsDao
 import com.aichat.core.database.dao.ContextSummaryDao
 import com.aichat.core.database.dao.MessageDao
 import com.aichat.core.database.dao.ModelDao
+import com.aichat.core.database.dao.ProfileDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -43,4 +44,7 @@ object DatabaseModule {
 
     @Provides
     fun provideContextSummaryDao(database: AiChatDatabase): ContextSummaryDao = database.contextSummaryDao()
+
+    @Provides
+    fun provideProfileDao(database: AiChatDatabase): ProfileDao = database.profileDao()
 }

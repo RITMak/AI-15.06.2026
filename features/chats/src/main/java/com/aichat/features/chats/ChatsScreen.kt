@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -19,7 +20,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.aichat.core.domain.model.ChatDomain
-import com.aichat.core.ui.theme.AiChatTheme
+import com.aichat.core.domain.model.ProfileDomain
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -33,6 +34,19 @@ fun ChatsScreen(
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
 
+    var showCreateDialog by remember { mutableStateOf(false) }
+    var showSwitchDialog by remember { mutableStateOf(false) }
+    var showDeleteConfirm by remember { mutableStateOf<ProfileDomain?>(null) }
+
+    val allProfiles = uiState.profiles
+
+    // Gate: если профиля нет — показать диалог создания
+    LaunchedEffect(uiState.activeProfile) {
+        if (uiState.activeProfile == null && !uiState.isLoading) {
+            showCreateDialog = true
+        }
+    }
+
     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
@@ -41,6 +55,22 @@ fun ChatsScreen(
                     text = "AiChat",
                     modifier = Modifier.padding(16.dp),
                     style = MaterialTheme.typography.titleLarge
+                )
+                // Блок профиля
+                Text(
+                    text = "Профиль: ${uiState.activeProfile?.name ?: "Не выбран"}",
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                NavigationDrawerItem(
+                    icon = { Icon(Icons.Default.Person, contentDescription = null) },
+                    label = { Text("Сменить профиль") },
+                    selected = false,
+                    onClick = {
+                        scope.launch { drawerState.close() }
+                        showSwitchDialog = true
+                    }
                 )
                 Divider()
                 NavigationDrawerItem(
@@ -100,6 +130,48 @@ fun ChatsScreen(
                 }
             }
         }
+    }
+
+    // Диалоги
+    if (showCreateDialog) {
+        CreateProfileDialog(
+            onDismiss = { showCreateDialog = false },
+            onCreate = { name ->
+                showCreateDialog = false
+                viewModel.createProfile(name)
+            }
+        )
+    }
+
+    if (showSwitchDialog) {
+        SwitchProfileDialog(
+            profiles = allProfiles,
+            activeProfileId = uiState.activeProfile?.id,
+            onSelectProfile = { profileId ->
+                showSwitchDialog = false
+                viewModel.switchProfile(profileId)
+            },
+            onDeleteProfile = { profile ->
+                showSwitchDialog = false
+                showDeleteConfirm = profile
+            },
+            onShowCreateDialog = {
+                showSwitchDialog = false
+                showCreateDialog = true
+            },
+            onDismiss = { showSwitchDialog = false }
+        )
+    }
+
+    showDeleteConfirm?.let { profile ->
+        DeleteProfileConfirmDialog(
+            profileName = profile.name,
+            onConfirm = {
+                showDeleteConfirm = null
+                viewModel.deleteProfile(profile.id)
+            },
+            onDismiss = { showDeleteConfirm = null }
+        )
     }
 }
 

@@ -7,11 +7,13 @@ import com.aichat.core.database.dao.ContextSettingsDao
 import com.aichat.core.database.dao.ContextSummaryDao
 import com.aichat.core.database.dao.MessageDao
 import com.aichat.core.database.dao.ModelDao
+import com.aichat.core.database.dao.ProfileDao
 import com.aichat.core.database.entity.ChatEntity
 import com.aichat.core.database.entity.ContextSettingsEntity
 import com.aichat.core.database.entity.ContextSummaryEntity
 import com.aichat.core.database.entity.MessageEntity
 import com.aichat.core.database.entity.ModelEntity
+import com.aichat.core.database.entity.ProfileEntity
 
 @Database(
     entities = [
@@ -19,9 +21,10 @@ import com.aichat.core.database.entity.ModelEntity
         MessageEntity::class,
         ModelEntity::class,
         ContextSettingsEntity::class,
-        ContextSummaryEntity::class
+        ContextSummaryEntity::class,
+        ProfileEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class AiChatDatabase : RoomDatabase() {
@@ -30,6 +33,7 @@ abstract class AiChatDatabase : RoomDatabase() {
     abstract fun modelDao(): ModelDao
     abstract fun contextSettingsDao(): ContextSettingsDao
     abstract fun contextSummaryDao(): ContextSummaryDao
+    abstract fun profileDao(): ProfileDao
 
     companion object {
         // No migrations — fresh install

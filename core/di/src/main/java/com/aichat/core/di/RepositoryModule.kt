@@ -5,10 +5,12 @@ import com.aichat.core.data.repository.ContextSettingsRepositoryImpl
 import com.aichat.core.data.repository.ContextSummaryStorageImpl
 import com.aichat.core.data.repository.MessageRepositoryImpl
 import com.aichat.core.data.repository.ModelRepositoryImpl
+import com.aichat.core.data.repository.ProfileRepositoryImpl
 import com.aichat.core.domain.repository.ChatRepository
 import com.aichat.core.domain.repository.ContextSettingsRepository
 import com.aichat.core.domain.repository.MessageRepository
 import com.aichat.core.domain.repository.ModelRepository
+import com.aichat.core.domain.repository.ProfileRepository
 import com.aichat.core.domain.service.ContextSummaryStorage
 import dagger.Binds
 import dagger.Module
@@ -39,4 +41,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindContextSummaryStorage(impl: ContextSummaryStorageImpl): ContextSummaryStorage
+
+    @Binds
+    @Singleton
+    abstract fun bindProfileRepository(impl: ProfileRepositoryImpl): ProfileRepository
 }

@@ -12,6 +12,9 @@ interface ChatDao {
     @Query("SELECT * FROM chats")
     fun getAllChats(): Flow<List<ChatEntity>>
 
+    @Query("SELECT * FROM chats WHERE profile_id = :profileId")
+    fun getChatsByProfileId(profileId: String): Flow<List<ChatEntity>>
+
     @Query("SELECT * FROM chats WHERE id = :id")
     suspend fun getChatById(id: String): ChatEntity?
 

@@ -14,5 +14,6 @@ data class ModelsUiState(
     val isLoading: Boolean = false,
     val filter: ModelFilter = ModelFilter.FREE,
     val isDropdownExpanded: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
+    val activeProfileId: String? = null
 )

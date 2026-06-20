@@ -9,4 +9,5 @@ class GetChatsUseCase @Inject constructor(
     private val chatRepository: ChatRepository
 ) {
     operator fun invoke(): Flow<List<ChatDomain>> = chatRepository.getChats()
+    operator fun invoke(profileId: String): Flow<List<ChatDomain>> = chatRepository.getChatsByProfileId(profileId)
 }
