@@ -14,14 +14,21 @@ import androidx.room.PrimaryKey
             parentColumns = ["id"],
             childColumns = ["profile_id"],
             onDelete = ForeignKey.CASCADE
+        ),
+        ForeignKey(
+            entity = WorkingMemoryEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["working_memory_id"],
+            onDelete = ForeignKey.SET_NULL
         )
     ],
-    indices = [Index("profile_id")]
+    indices = [Index("profile_id"), Index("working_memory_id")]
 )
 data class ChatEntity(
     @PrimaryKey val id: String,
     @ColumnInfo(name = "title") val title: String,
     @ColumnInfo(name = "provider") val provider: String,
     @ColumnInfo(name = "model_id") val modelId: String,
-    @ColumnInfo(name = "profile_id") val profileId: String
+    @ColumnInfo(name = "profile_id") val profileId: String,
+    @ColumnInfo(name = "working_memory_id") val workingMemoryId: String? = null
 )

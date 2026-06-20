@@ -14,7 +14,7 @@ import com.aichat.core.ui.navigation.Screen
 import com.aichat.core.ui.theme.AiChatTheme
 import com.aichat.features.chat.ChatScreen
 import com.aichat.features.chats.ChatsScreen
-import com.aichat.features.models.ModelsScreen
+import com.aichat.features.chatcreate.CreateChatScreen
 import com.aichat.features.settings.SettingsScreen
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -46,8 +46,8 @@ fun AiChatApp() {
                 onChatClick = { chatId ->
                     navController.navigate(Screen.Chat.createRoute(chatId))
                 },
-                onNavigateToModels = {
-                    navController.navigate(Screen.Models.route)
+                onNavigateToCreateChat = {
+                    navController.navigate(Screen.CreateChat.route)
                 },
                 onNavigateToSettings = {
                     navController.navigate(Screen.Settings.route)
@@ -60,8 +60,8 @@ fun AiChatApp() {
                 onBack = { navController.popBackStack() }
             )
         },
-        modelsScreen = {
-            ModelsScreen(
+        createChatScreen = {
+            CreateChatScreen(
                 onBack = { navController.popBackStack() },
                 onModelSelected = { chatId ->
                     navController.navigate(Screen.Chat.createRoute(chatId)) {

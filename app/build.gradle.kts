@@ -77,6 +77,7 @@ dependencies {
     implementation(project(":features:chat"))
     implementation(project(":features:chats"))
     implementation(project(":features:models"))
+    implementation(project(":features:chat-create"))
     implementation(project(":features:settings"))
 
     // Compose BOM

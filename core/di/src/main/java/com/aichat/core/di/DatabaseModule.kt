@@ -6,9 +6,11 @@ import com.aichat.core.database.AiChatDatabase
 import com.aichat.core.database.dao.ChatDao
 import com.aichat.core.database.dao.ContextSettingsDao
 import com.aichat.core.database.dao.ContextSummaryDao
+import com.aichat.core.database.dao.LongTermMemoryDao
 import com.aichat.core.database.dao.MessageDao
 import com.aichat.core.database.dao.ModelDao
 import com.aichat.core.database.dao.ProfileDao
+import com.aichat.core.database.dao.WorkingMemoryDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -47,4 +49,10 @@ object DatabaseModule {
 
     @Provides
     fun provideProfileDao(database: AiChatDatabase): ProfileDao = database.profileDao()
+
+    @Provides
+    fun provideWorkingMemoryDao(database: AiChatDatabase): WorkingMemoryDao = database.workingMemoryDao()
+
+    @Provides
+    fun provideLongTermMemoryDao(database: AiChatDatabase): LongTermMemoryDao = database.longTermMemoryDao()
 }

@@ -46,6 +46,7 @@ fun ChatScreen(
     val listState = rememberLazyListState()
     var inputText by remember { mutableStateOf("") }
     var showContextDialog by remember { mutableStateOf(false) }
+    var showMemoryInfoDialog by remember { mutableStateOf(false) }
 
     // Long-press menu state
     var menuMessage by remember { mutableStateOf<MessageDomain?>(null) }
@@ -63,6 +64,36 @@ fun ChatScreen(
                 (if (uiState.isLoading) 1 else 0)
             listState.scrollToItem(guardIndex, 1)
         }
+    }
+
+    // Memory info dialog
+    if (showMemoryInfoDialog) {
+        AlertDialog(
+            onDismissRequest = { showMemoryInfoDialog = false },
+            title = { Text("🧠 Контекст памяти") },
+            text = {
+                Column {
+                    if (uiState.taskName != null) {
+                        Text("📋 Задача: ${uiState.taskName}")
+                        Spacer(Modifier.height(8.dp))
+                    }
+                    if (uiState.userInfo.isNotEmpty()) {
+                        Text("👤 Информация о пользователе:", fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(4.dp))
+                        uiState.userInfo.forEach { (key, value) ->
+                            Text("• $key: $value")
+                        }
+                    } else {
+                        Text("Нет данных о пользователе")
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showMemoryInfoDialog = false }) {
+                    Text("OK")
+                }
+            }
+        )
     }
 
     // Context settings dialog
@@ -104,6 +135,13 @@ fun ChatScreen(
                             expanded = showOverflowMenu,
                             onDismissRequest = { showOverflowMenu = false }
                         ) {
+                            DropdownMenuItem(
+                                text = { Text("🧠 Память") },
+                                onClick = {
+                                    showOverflowMenu = false
+                                    showMemoryInfoDialog = true
+                                }
+                            )
                             DropdownMenuItem(
                                 text = { Text("⚙️ Summary settings") },
                                 onClick = {

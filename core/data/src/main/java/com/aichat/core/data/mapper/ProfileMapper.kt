@@ -6,13 +6,11 @@ import com.aichat.core.domain.model.ProfileDomain
 fun ProfileEntity.toDomain(): ProfileDomain = ProfileDomain(
     id = id,
     name = name,
-    isActive = isActive,
-    createdAt = createdAt
+    isActive = isActive
 )
 
 fun ProfileDomain.toEntity(): ProfileEntity = ProfileEntity(
     id = id,
     name = name,
-    isActive = isActive,
-    createdAt = createdAt
+    isActive = isActive
 )

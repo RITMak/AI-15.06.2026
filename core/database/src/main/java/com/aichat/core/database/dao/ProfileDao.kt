@@ -15,7 +15,7 @@ interface ProfileDao {
     @Query("DELETE FROM profiles WHERE id = :profileId")
     suspend fun delete(profileId: String)
 
-    @Query("SELECT * FROM profiles ORDER BY created_at DESC")
+    @Query("SELECT * FROM profiles")
     fun getAllProfiles(): Flow<List<ProfileEntity>>
 
     @Query("SELECT * FROM profiles WHERE is_active = 1 LIMIT 1")

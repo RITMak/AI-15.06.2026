@@ -7,5 +7,6 @@ data class ChatDomain(
     val title: String,
     val provider: AiProvider,
     val modelId: String,
-    val profileId: String
+    val profileId: String,
+    val workingMemoryId: String? = null
 )

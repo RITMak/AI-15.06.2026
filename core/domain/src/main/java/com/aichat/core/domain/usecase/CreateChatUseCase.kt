@@ -8,7 +8,7 @@ import javax.inject.Inject
 class CreateChatUseCase @Inject constructor(
     private val chatRepository: ChatRepository
 ) {
-    suspend operator fun invoke(provider: AiProvider, modelId: String, profileId: String): ChatDomain {
-        return chatRepository.createChat(provider, modelId, profileId)
+    suspend operator fun invoke(provider: AiProvider, modelId: String, profileId: String, workingMemoryId: String? = null): ChatDomain {
+        return chatRepository.createChat(provider, modelId, profileId, workingMemoryId)
     }
 }

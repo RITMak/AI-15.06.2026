@@ -26,7 +26,7 @@ import com.aichat.core.domain.model.ProfileDomain
 @Composable
 fun ChatsScreen(
     onChatClick: (String) -> Unit,
-    onNavigateToModels: () -> Unit,
+    onNavigateToCreateChat: () -> Unit,
     onNavigateToSettings: () -> Unit,
     viewModel: ChatsViewModel = hiltViewModel()
 ) {
@@ -90,6 +90,16 @@ fun ChatsScreen(
                         onNavigateToSettings()
                     }
                 )
+                Divider()
+                NavigationDrawerItem(
+                    icon = { Text("🧠", style = MaterialTheme.typography.titleMedium) },
+                    label = { Text("Память") },
+                    selected = false,
+                    onClick = {
+                        scope.launch { drawerState.close() }
+                        viewModel.toggleMemoryDialog()
+                    }
+                )
             }
         }
     ) {
@@ -106,9 +116,7 @@ fun ChatsScreen(
             },
             floatingActionButton = {
                 FloatingActionButton(
-                    onClick = {
-                        onNavigateToModels()
-                    }
+                    onClick = { onNavigateToCreateChat() }
                 ) {
                     Icon(Icons.Default.Add, contentDescription = "New chat")
                 }
@@ -132,7 +140,81 @@ fun ChatsScreen(
         }
     }
 
-    // Диалоги
+    // Состояния для диалогов памяти
+    var showWorkingDialog by remember { mutableStateOf(false) }
+    var showLtDialog by remember { mutableStateOf(false) }
+    var editingWorkingMemory by remember { mutableStateOf<com.aichat.core.domain.model.WorkingMemoryDomain?>(null) }
+    var editingLtMemory by remember { mutableStateOf<com.aichat.core.domain.model.LongTermMemoryDomain?>(null) }
+
+    // Диалог управления памятью
+    if (uiState.showMemoryDialog) {
+        MemoryManagementDialog(
+            workingMemories = uiState.workingMemories,
+            longTermMemories = uiState.longTermMemories,
+            onAddWorkingMemory = {
+                editingWorkingMemory = null
+                showWorkingDialog = true
+            },
+            onEditWorkingMemory = { memory ->
+                editingWorkingMemory = memory
+                showWorkingDialog = true
+            },
+            onDeleteWorkingMemory = { memory ->
+                viewModel.deleteWorkingMemory(memory.id)
+            },
+            onAddLongTermMemory = {
+                editingLtMemory = null
+                showLtDialog = true
+            },
+            onEditLongTermMemory = { memory ->
+                editingLtMemory = memory
+                showLtDialog = true
+            },
+            onDeleteLongTermMemory = { memory ->
+                viewModel.deleteLongTermMemory(memory.id)
+            },
+            onDismiss = { viewModel.toggleMemoryDialog() }
+        )
+    }
+
+    // Диалог рабочей памяти
+    if (showWorkingDialog) {
+        val initialTitle = editingWorkingMemory?.title ?: ""
+        val initialDescription = editingWorkingMemory?.description ?: ""
+        WorkingMemoryDialog(
+            initialTitle = initialTitle,
+            initialDescription = initialDescription,
+            onConfirm = { title, description ->
+                showWorkingDialog = false
+                if (editingWorkingMemory != null) {
+                    viewModel.updateWorkingMemory(editingWorkingMemory!!, title, description)
+                } else {
+                    viewModel.addWorkingMemory(title, description)
+                }
+            },
+            onDismiss = { showWorkingDialog = false }
+        )
+    }
+
+    // Диалог долговременной памяти
+    if (showLtDialog) {
+        val initialKey = editingLtMemory?.key ?: ""
+        val initialValue = editingLtMemory?.value ?: ""
+        LongTermMemoryDialog(
+            initialKey = initialKey,
+            initialValue = initialValue,
+            onConfirm = { key, value ->
+                showLtDialog = false
+                if (editingLtMemory != null) {
+                    viewModel.updateLongTermMemory(editingLtMemory!!, key, value)
+                } else {
+                    viewModel.addLongTermMemory(key, value)
+                }
+            },
+            onDismiss = { showLtDialog = false }
+        )
+    }
+
     if (showCreateDialog) {
         CreateProfileDialog(
             onDismiss = { showCreateDialog = false },

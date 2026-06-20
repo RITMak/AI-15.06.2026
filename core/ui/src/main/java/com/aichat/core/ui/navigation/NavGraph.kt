@@ -12,7 +12,7 @@ fun AiChatNavGraph(
     navController: NavHostController,
     chatsScreen: @Composable () -> Unit,
     chatScreen: @Composable (String) -> Unit,
-    modelsScreen: @Composable () -> Unit,
+    createChatScreen: @Composable () -> Unit,
     settingsScreen: @Composable () -> Unit
 ) {
     NavHost(
@@ -31,8 +31,8 @@ fun AiChatNavGraph(
             chatScreen(chatId)
         }
 
-        composable(Screen.Models.route) {
-            modelsScreen()
+        composable(Screen.CreateChat.route) {
+            createChatScreen()
         }
 
         composable(Screen.Settings.route) {

@@ -23,6 +23,11 @@ data class SendMessageResult(
     val summaryMessage: MessageDomain? = null
 )
 
+data class MemoryContext(
+    val taskName: String? = null,
+    val userInfo: List<Pair<String, String>> = emptyList()
+)
+
 class SendMessageUseCase @Inject constructor(
     private val messageRepository: MessageRepository,
     private val contextSettingsRepository: ContextSettingsRepository,
@@ -35,7 +40,8 @@ class SendMessageUseCase @Inject constructor(
         provider: AiProvider,
         modelId: String,
         messagesHistory: List<MessageDomain>,
-        customApiKey: String
+        customApiKey: String,
+        memoryContext: MemoryContext? = null
     ): SendMessageResult {
         val cleanText = TextCleaner.clean(text)
 
@@ -134,12 +140,25 @@ class SendMessageUseCase @Inject constructor(
         }
         // --- End summary logic ---
 
-        // Compress context with current summary text
+        // Build system prompt from memory context
+        val memorySystemPrompt = if (memoryContext != null) {
+            val parts = mutableListOf<String>()
+            if (memoryContext.taskName != null) {
+                parts.add("[Task: ${memoryContext.taskName}]")
+            }
+            if (memoryContext.userInfo.isNotEmpty()) {
+                parts.add("[User Info: ${memoryContext.userInfo.joinToString("; ") { "${it.first}: ${it.second}" }}]")
+            }
+            if (parts.isNotEmpty()) parts.joinToString(" ") else null
+        } else null
+
+        // Compress context with current summary text and memory context
         val compressed = contextCompressor.compress(
             messages = cleanHistory + cleanUserMessage,
             settings = settings,
             chatId = chatId,
-            currentSummaryText = currentSummaryText
+            currentSummaryText = currentSummaryText,
+            memorySystemPrompt = memorySystemPrompt
         )
 
         val result = providerService.chat(

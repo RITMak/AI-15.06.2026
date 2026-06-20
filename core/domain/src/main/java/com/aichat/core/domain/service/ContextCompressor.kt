@@ -45,13 +45,14 @@ class ContextCompressor @Inject constructor(
         messages: List<MessageDomain>,
         settings: ContextSettingsDomain?,
         chatId: String,
-        currentSummaryText: String? = null
+        currentSummaryText: String? = null,
+        memorySystemPrompt: String? = null
     ): CompressedContext {
         val originalCount = messages.size
         if (settings == null || settings.summaryEvery <= 0) {
-            return noCompression(messages, originalCount)
+            return noCompression(messages, originalCount, memorySystemPrompt)
         }
-        return compressSummary(messages, settings, chatId, originalCount, currentSummaryText)
+        return compressSummary(messages, settings, chatId, originalCount, currentSummaryText, memorySystemPrompt)
     }
 
     suspend fun getLastMessageCount(chatId: String): Int? {
@@ -133,20 +134,29 @@ class ContextCompressor @Inject constructor(
         )
     }
 
-    private fun noCompression(messages: List<MessageDomain>, originalCount: Int) = CompressedContext(
-        history = messages,
-        usedSummary = false,
-        summaryText = null,
-        originalCount = originalCount,
-        compressedCount = originalCount
-    )
+    private fun noCompression(messages: List<MessageDomain>, originalCount: Int, memorySystemPrompt: String? = null): CompressedContext {
+        val history = if (memorySystemPrompt != null) {
+            val sysMsg = createMemorySystemMessage(messages.firstOrNull()?.chatId ?: "", memorySystemPrompt)
+            mutableListOf(sysMsg).apply { addAll(messages) }
+        } else {
+            messages
+        }
+        return CompressedContext(
+            history = history,
+            usedSummary = false,
+            summaryText = null,
+            originalCount = originalCount,
+            compressedCount = history.size
+        )
+    }
 
     private suspend fun compressSummary(
         messages: List<MessageDomain>,
         settings: ContextSettingsDomain,
         chatId: String,
         originalCount: Int,
-        currentSummaryText: String?
+        currentSummaryText: String?,
+        memorySystemPrompt: String? = null
     ): CompressedContext {
         val summaryToUse = currentSummaryText ?: summaryStorage.getSummary(chatId)?.summaryText
 
@@ -155,6 +165,9 @@ class ContextCompressor @Inject constructor(
             val lastMessages = messages.takeLast(keepLast)
             val summaryBlock = buildSummaryBlock(summaryToUse)
             val result = mutableListOf<MessageDomain>()
+            if (memorySystemPrompt != null) {
+                result.add(createMemorySystemMessage(chatId, memorySystemPrompt))
+            }
             result.add(createSummaryMessage(chatId, summaryBlock))
             result.addAll(lastMessages)
             CompressedContext(
@@ -165,12 +178,18 @@ class ContextCompressor @Inject constructor(
                 compressedCount = result.size
             )
         } else {
+            val history = if (memorySystemPrompt != null) {
+                val sysMsg = createMemorySystemMessage(messages.firstOrNull()?.chatId ?: "", memorySystemPrompt)
+                mutableListOf(sysMsg).apply { addAll(messages) }
+            } else {
+                messages
+            }
             CompressedContext(
-                history = messages,
+                history = history,
                 usedSummary = false,
                 summaryText = null,
                 originalCount = originalCount,
-                compressedCount = originalCount
+                compressedCount = history.size
             )
         }
     }
@@ -187,6 +206,16 @@ class ContextCompressor @Inject constructor(
             role = Role.SYSTEM,
             text = text,
             textClean = text
+        )
+    }
+
+    private fun createMemorySystemMessage(chatId: String, prompt: String): MessageDomain {
+        return MessageDomain(
+            id = "memory_$chatId",
+            chatId = chatId,
+            role = Role.SYSTEM,
+            text = prompt,
+            textClean = prompt
         )
     }
 }

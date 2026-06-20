@@ -1,7 +1,8 @@
-package com.aichat.features.models
+package com.aichat.features.chatcreate
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -13,14 +14,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.aichat.core.domain.model.AiModelDomain
+import com.aichat.core.domain.model.WorkingMemoryDomain
 import com.aichat.core.model.AiProvider
+import com.aichat.features.chats.WorkingMemoryDialog
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ModelsScreen(
+fun CreateChatScreen(
     onBack: () -> Unit,
     onModelSelected: (chatId: String) -> Unit = {},
-    viewModel: ModelsViewModel = hiltViewModel()
+    viewModel: CreateChatViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val filteredModels by remember {
@@ -32,10 +35,20 @@ fun ModelsScreen(
         }
     }
 
+    // Working memory dialog
+    if (uiState.showWorkingDialog) {
+        WorkingMemoryDialog(
+            onConfirm = { title, description ->
+                viewModel.addWorkingMemory(title, description)
+            },
+            onDismiss = { viewModel.toggleWorkingDialog() }
+        )
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Выбор модели") },
+                title = { Text("Создать чат") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "Back")
@@ -64,6 +77,7 @@ fun ModelsScreen(
             }
 
             // Provider selector
+            Text("Провайдер", style = MaterialTheme.typography.labelLarge)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -100,7 +114,8 @@ fun ModelsScreen(
                 }
             }
 
-            // Dropdown or loading/empty state
+            // Model dropdown
+            Text("Модель", style = MaterialTheme.typography.labelLarge)
             if (uiState.isLoading) {
                 Box(
                     modifier = Modifier.fillMaxWidth(),
@@ -200,12 +215,93 @@ fun ModelsScreen(
                 }
             }
 
+            // Task selection
+            Text("Задача", style = MaterialTheme.typography.labelLarge)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                val selectedTask = uiState.selectedWorkingMemory
+
+                if (uiState.workingMemories.isNotEmpty()) {
+                    ExposedDropdownMenuBox(
+                        expanded = uiState.isDropdownExpanded,
+                        onExpandedChange = {
+                            if (!uiState.isLoading) {
+                                viewModel.toggleDropdown()
+                            }
+                        }
+                    ) {
+                        OutlinedTextField(
+                            value = selectedTask?.title ?: "",
+                            onValueChange = {},
+                            readOnly = true,
+                            modifier = Modifier
+                                .weight(1f)
+                                .menuAnchor(),
+                            placeholder = { Text("Выберите задачу") },
+                            textStyle = if (selectedTask != null)
+                                MaterialTheme.typography.bodyLarge
+                            else
+                                MaterialTheme.typography.bodyMedium.copy(
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                ),
+                            trailingIcon = {
+                                Icon(
+                                    if (uiState.isDropdownExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                                    contentDescription = "Select task"
+                                )
+                            }
+                        )
+                        ExposedDropdownMenu(
+                            expanded = uiState.isDropdownExpanded,
+                            onDismissRequest = { viewModel.dismissDropdown() }
+                        ) {
+                            uiState.workingMemories.forEach { memory ->
+                                DropdownMenuItem(
+                                    text = {
+                                        Column {
+                                            Text(memory.title, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                                            if (memory.description.isNotBlank()) {
+                                                Text(memory.description, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+                                            }
+                                        }
+                                    },
+                                    onClick = {
+                                        viewModel.selectWorkingMemory(memory)
+                                        viewModel.dismissDropdown()
+                                    }
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    OutlinedTextField(
+                        value = "",
+                        onValueChange = {},
+                        readOnly = true,
+                        modifier = Modifier.weight(1f),
+                        placeholder = { Text("Создайте задачу") },
+                        textStyle = MaterialTheme.typography.bodyMedium.copy(
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    )
+                }
+
+                IconButton(onClick = { viewModel.toggleWorkingDialog() }) {
+                    Icon(Icons.Default.Add, contentDescription = "Новая задача", tint = MaterialTheme.colorScheme.primary)
+                }
+            }
+
+            Spacer(modifier = Modifier.weight(1f))
+
             // Create chat button
             Button(
                 onClick = {
                     viewModel.createChat { chatId -> onModelSelected(chatId) }
                 },
-                enabled = uiState.selectedModelForCreate != null && !uiState.isLoading,
+                enabled = uiState.selectedModelForCreate != null && uiState.selectedWorkingMemory != null && !uiState.isLoading,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp)

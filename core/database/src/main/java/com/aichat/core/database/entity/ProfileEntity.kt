@@ -8,6 +8,5 @@ import androidx.room.PrimaryKey
 data class ProfileEntity(
     @PrimaryKey val id: String,
     @ColumnInfo(name = "name") val name: String,
-    @ColumnInfo(name = "is_active") val isActive: Boolean = false,
-    @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis()
+    @ColumnInfo(name = "is_active") val isActive: Boolean = false
 )

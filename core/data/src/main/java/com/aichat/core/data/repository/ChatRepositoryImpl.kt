@@ -29,13 +29,14 @@ class ChatRepositoryImpl @Inject constructor(
         return chatDao.getChatById(id)?.toDomain()
     }
 
-    override suspend fun createChat(provider: AiProvider, modelId: String, profileId: String): ChatDomain {
+    override suspend fun createChat(provider: AiProvider, modelId: String, profileId: String, workingMemoryId: String?): ChatDomain {
         val chat = ChatDomain(
             id = UUID.randomUUID().toString(),
             title = "New Chat",
             provider = provider,
             modelId = modelId,
-            profileId = profileId
+            profileId = profileId,
+            workingMemoryId = workingMemoryId
         )
         chatDao.insertChat(chat.toEntity())
         return chat

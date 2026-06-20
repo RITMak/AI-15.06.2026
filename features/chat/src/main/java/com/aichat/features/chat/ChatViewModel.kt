@@ -11,8 +11,11 @@ import com.aichat.core.domain.model.MessageDomain
 import com.aichat.core.domain.model.RateLimitException
 import com.aichat.core.domain.repository.ChatRepository
 import com.aichat.core.domain.repository.ContextSettingsRepository
+import com.aichat.core.domain.repository.LongTermMemoryRepository
 import com.aichat.core.domain.repository.MessageRepository
 import com.aichat.core.domain.repository.ModelRepository
+import com.aichat.core.domain.repository.WorkingMemoryRepository
+import com.aichat.core.domain.usecase.MemoryContext
 import com.aichat.core.domain.usecase.SendMessageUseCase
 import com.aichat.core.domain.model.NetworkException
 import com.aichat.core.model.AiProvider
@@ -33,7 +36,9 @@ class ChatViewModel @Inject constructor(
     private val modelRepository: ModelRepository,
     private val sendMessageUseCase: SendMessageUseCase,
     private val settingsDataStore: SettingsDataStore,
-    private val contextSettingsRepository: ContextSettingsRepository
+    private val contextSettingsRepository: ContextSettingsRepository,
+    private val workingMemoryRepository: WorkingMemoryRepository,
+    private val longTermMemoryRepository: LongTermMemoryRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ChatUiState())
@@ -65,6 +70,23 @@ class ChatViewModel @Inject constructor(
                     summaryEvery = contextSettings.summaryEvery
                 )
             }
+
+            // Load memory context
+            val wmId = chat.workingMemoryId
+            if (wmId != null) {
+                val workingMemory = workingMemoryRepository.getById(wmId)
+                if (workingMemory != null) {
+                    _uiState.value = _uiState.value.copy(
+                        taskName = workingMemory.title
+                    )
+                }
+            }
+
+            // Load long-term memory (user info) for current profile
+            val longTermMemories = longTermMemoryRepository.getByProfileId(chat.profileId).first()
+            _uiState.value = _uiState.value.copy(
+                userInfo = longTermMemories.map { Pair(it.key, it.value) }
+            )
 
             // Load messages
             observeMessages(chatId)
@@ -117,6 +139,12 @@ class ChatViewModel @Inject constructor(
                     AiProvider.DEEPSEEK -> settingsDataStore.deepSeekApiKey.first() ?: ""
                 }
 
+                // Build memory context from current state
+                val memoryContext = MemoryContext(
+                    taskName = _uiState.value.taskName,
+                    userInfo = _uiState.value.userInfo
+                )
+
                 // Send request — useCase inserts user message into DB, returns result
                 val result = sendMessageUseCase(
                     chatId = chat.id,
@@ -124,7 +152,8 @@ class ChatViewModel @Inject constructor(
                     provider = chat.provider,
                     modelId = chat.modelId,
                     messagesHistory = history,
-                    customApiKey = customApiKey
+                    customApiKey = customApiKey,
+                    memoryContext = memoryContext
                 )
 
                 // Update total tokens and cost (assistant message only)

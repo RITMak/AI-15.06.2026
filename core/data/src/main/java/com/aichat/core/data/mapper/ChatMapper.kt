@@ -9,7 +9,8 @@ fun ChatEntity.toDomain(): ChatDomain = ChatDomain(
     title = title,
     provider = AiProvider.valueOf(provider),
     modelId = modelId,
-    profileId = profileId
+    profileId = profileId,
+    workingMemoryId = workingMemoryId
 )
 
 fun ChatDomain.toEntity(): ChatEntity = ChatEntity(
@@ -17,5 +18,6 @@ fun ChatDomain.toEntity(): ChatEntity = ChatEntity(
     title = title,
     provider = provider.name,
     modelId = modelId,
-    profileId = profileId
+    profileId = profileId,
+    workingMemoryId = workingMemoryId
 )
