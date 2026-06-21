@@ -9,7 +9,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.SwitchAccount
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -29,6 +29,7 @@ fun ChatsScreen(
     onNavigateToSettings: () -> Unit,
     onNavigateToProfiles: () -> Unit,
     onNavigateToCreateProfile: () -> Unit = onNavigateToProfiles,
+    onNavigateToMemory: () -> Unit = {},
     viewModel: ChatsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -59,12 +60,21 @@ fun ChatsScreen(
                     color = MaterialTheme.colorScheme.primary
                 )
                 NavigationDrawerItem(
-                    icon = { Icon(Icons.Default.Person, contentDescription = null) },
+                    icon = { Icon(Icons.Default.SwitchAccount, contentDescription = null) },
                     label = { Text("Сменить профиль") },
                     selected = false,
                     onClick = {
                         scope.launch { drawerState.close() }
                         onNavigateToProfiles()
+                    }
+                )
+                NavigationDrawerItem(
+                    icon = { Text("🧠", style = MaterialTheme.typography.titleMedium) },
+                    label = { Text("Память") },
+                    selected = false,
+                    onClick = {
+                        scope.launch { drawerState.close() }
+                        onNavigateToMemory()
                     }
                 )
                 Divider()
@@ -83,16 +93,6 @@ fun ChatsScreen(
                     onClick = {
                         scope.launch { drawerState.close() }
                         onNavigateToSettings()
-                    }
-                )
-                Divider()
-                NavigationDrawerItem(
-                    icon = { Text("🧠", style = MaterialTheme.typography.titleMedium) },
-                    label = { Text("Память") },
-                    selected = false,
-                    onClick = {
-                        scope.launch { drawerState.close() }
-                        viewModel.toggleMemoryDialog()
                     }
                 )
             }
@@ -135,80 +135,7 @@ fun ChatsScreen(
         }
     }
 
-    // Состояния для диалогов памяти
-    var showWorkingDialog by remember { mutableStateOf(false) }
-    var showLtDialog by remember { mutableStateOf(false) }
-    var editingWorkingMemory by remember { mutableStateOf<com.aichat.core.domain.model.WorkingMemoryDomain?>(null) }
-    var editingLtMemory by remember { mutableStateOf<com.aichat.core.domain.model.LongTermMemoryDomain?>(null) }
 
-    // Диалог управления памятью
-    if (uiState.showMemoryDialog) {
-        MemoryManagementDialog(
-            workingMemories = uiState.workingMemories,
-            longTermMemories = uiState.longTermMemories,
-            onAddWorkingMemory = {
-                editingWorkingMemory = null
-                showWorkingDialog = true
-            },
-            onEditWorkingMemory = { memory ->
-                editingWorkingMemory = memory
-                showWorkingDialog = true
-            },
-            onDeleteWorkingMemory = { memory ->
-                viewModel.deleteWorkingMemory(memory.id)
-            },
-            onAddLongTermMemory = {
-                editingLtMemory = null
-                showLtDialog = true
-            },
-            onEditLongTermMemory = { memory ->
-                editingLtMemory = memory
-                showLtDialog = true
-            },
-            onDeleteLongTermMemory = { memory ->
-                viewModel.deleteLongTermMemory(memory.id)
-            },
-            onDismiss = { viewModel.toggleMemoryDialog() }
-        )
-    }
-
-    // Диалог рабочей памяти
-    if (showWorkingDialog) {
-        val initialTitle = editingWorkingMemory?.title ?: ""
-        val initialDescription = editingWorkingMemory?.description ?: ""
-        WorkingMemoryDialog(
-            initialTitle = initialTitle,
-            initialDescription = initialDescription,
-            onConfirm = { title, description ->
-                showWorkingDialog = false
-                if (editingWorkingMemory != null) {
-                    viewModel.updateWorkingMemory(editingWorkingMemory!!, title, description)
-                } else {
-                    viewModel.addWorkingMemory(title, description)
-                }
-            },
-            onDismiss = { showWorkingDialog = false }
-        )
-    }
-
-    // Диалог долговременной памяти
-    if (showLtDialog) {
-        val initialKey = editingLtMemory?.key ?: ""
-        val initialValue = editingLtMemory?.value ?: ""
-        LongTermMemoryDialog(
-            initialKey = initialKey,
-            initialValue = initialValue,
-            onConfirm = { key, value ->
-                showLtDialog = false
-                if (editingLtMemory != null) {
-                    viewModel.updateLongTermMemory(editingLtMemory!!, key, value)
-                } else {
-                    viewModel.addLongTermMemory(key, value)
-                }
-            },
-            onDismiss = { showLtDialog = false }
-        )
-    }
 }
 
 @Composable

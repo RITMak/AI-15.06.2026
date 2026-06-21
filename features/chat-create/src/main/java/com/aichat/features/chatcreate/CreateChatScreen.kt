@@ -38,8 +38,8 @@ fun CreateChatScreen(
     // Working memory dialog
     if (uiState.showWorkingDialog) {
         WorkingMemoryDialog(
-            onConfirm = { title, description ->
-                viewModel.addWorkingMemory(title, description)
+            onConfirm = { title ->
+                viewModel.addWorkingMemory(title)
             },
             onDismiss = { viewModel.toggleWorkingDialog() }
         )
@@ -261,12 +261,7 @@ fun CreateChatScreen(
                             uiState.workingMemories.forEach { memory ->
                                 DropdownMenuItem(
                                     text = {
-                                        Column {
-                                            Text(memory.title, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-                                            if (memory.description.isNotBlank()) {
-                                                Text(memory.description, style = MaterialTheme.typography.bodySmall, maxLines = 1)
-                                            }
-                                        }
+                                        Text(memory.title, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                                     },
                                     onClick = {
                                         viewModel.selectWorkingMemory(memory)

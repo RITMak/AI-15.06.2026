@@ -1,6 +1,8 @@
 package com.aichat.core.data.repository
 
+import com.aichat.core.database.dao.LongTermMemoryDao
 import com.aichat.core.database.dao.ProfileDao
+import com.aichat.core.database.entity.LongTermMemoryEntity
 import com.aichat.core.data.mapper.toDomain
 import com.aichat.core.data.mapper.toEntity
 import com.aichat.core.domain.model.ProfileDomain
@@ -13,7 +15,8 @@ import javax.inject.Singleton
 
 @Singleton
 class ProfileRepositoryImpl @Inject constructor(
-    private val profileDao: ProfileDao
+    private val profileDao: ProfileDao,
+    private val longTermMemoryDao: LongTermMemoryDao
 ) : ProfileRepository {
 
     override suspend fun createProfile(name: String): ProfileDomain {
@@ -24,11 +27,27 @@ class ProfileRepositoryImpl @Inject constructor(
             isActive = true
         )
         profileDao.upsert(profile.toEntity())
+        longTermMemoryDao.upsert(
+            LongTermMemoryEntity(
+                id = UUID.randomUUID().toString(),
+                profileId = profile.id,
+                key = "profile_name",
+                value = name
+            )
+        )
         return profile
     }
 
     override suspend fun deleteProfile(profileId: String) {
+        val profile = profileDao.getProfileById(profileId)
+        val wasActive = profile?.isActive == true
         profileDao.delete(profileId)
+        if (wasActive) {
+            val remaining = profileDao.getAllProfilesOnce()
+            if (remaining.isNotEmpty()) {
+                setActiveProfile(remaining.first().id)
+            }
+        }
     }
 
     override suspend fun setActiveProfile(profileId: String) {

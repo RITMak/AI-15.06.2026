@@ -18,6 +18,9 @@ interface ProfileDao {
     @Query("SELECT * FROM profiles")
     fun getAllProfiles(): Flow<List<ProfileEntity>>
 
+    @Query("SELECT * FROM profiles")
+    suspend fun getAllProfilesOnce(): List<ProfileEntity>
+
     @Query("SELECT * FROM profiles WHERE is_active = 1 LIMIT 1")
     fun getActiveProfile(): Flow<ProfileEntity?>
 

@@ -115,14 +115,13 @@ class CreateChatViewModel @Inject constructor(
         _uiState.value = _uiState.value.copy(showWorkingDialog = !_uiState.value.showWorkingDialog)
     }
 
-    fun addWorkingMemory(title: String, description: String) {
+    fun addWorkingMemory(title: String) {
         val profileId = _uiState.value.activeProfileId ?: return
         viewModelScope.launch {
             val memory = WorkingMemoryDomain(
                 id = UUID.randomUUID().toString(),
                 profileId = profileId,
-                title = title,
-                description = description
+                title = title
             )
             workingMemoryRepository.upsert(memory)
             _uiState.value = _uiState.value.copy(

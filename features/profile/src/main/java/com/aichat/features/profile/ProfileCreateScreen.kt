@@ -55,7 +55,7 @@ fun ProfileCreateScreen(
                 onClick = {
                     val capitalized = name.replaceFirstChar { it.uppercase() }
                     viewModel.createProfile(capitalized)
-                    onProfileCreated()
+                    onProfileCreated()  
                 },
                 enabled = name.isNotBlank(),
                 modifier = Modifier.fillMaxWidth()

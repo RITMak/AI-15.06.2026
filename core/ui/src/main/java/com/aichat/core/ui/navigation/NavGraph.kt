@@ -15,7 +15,8 @@ fun AiChatNavGraph(
     createChatScreen: @Composable () -> Unit,
     settingsScreen: @Composable () -> Unit,
     profilesScreen: @Composable () -> Unit,
-    createProfileScreen: @Composable (Boolean) -> Unit
+    createProfileScreen: @Composable (Boolean) -> Unit,
+    memoryScreen: @Composable () -> Unit
 ) {
     NavHost(
         navController = navController,
@@ -56,6 +57,10 @@ fun AiChatNavGraph(
         ) { backStackEntry ->
             val firstLaunch = backStackEntry.arguments?.getBoolean("firstLaunch") ?: false
             createProfileScreen(firstLaunch)
+        }
+
+        composable(Screen.Memory.route) {
+            memoryScreen()
         }
     }
 }

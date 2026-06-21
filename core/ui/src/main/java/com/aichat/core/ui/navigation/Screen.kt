@@ -11,4 +11,5 @@ sealed class Screen(val route: String) {
     data object CreateProfile : Screen("create-profile?firstLaunch={firstLaunch}") {
         fun createRoute(firstLaunch: Boolean = false) = "create-profile?firstLaunch=$firstLaunch"
     }
+    data object Memory : Screen("memory")
 }

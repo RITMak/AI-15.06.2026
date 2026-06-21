@@ -21,6 +21,5 @@ import androidx.room.PrimaryKey
 data class WorkingMemoryEntity(
     @PrimaryKey val id: String,
     @ColumnInfo(name = "profile_id") val profileId: String,
-    @ColumnInfo(name = "title") val title: String,
-    @ColumnInfo(name = "description") val description: String
+    @ColumnInfo(name = "title") val title: String
 )

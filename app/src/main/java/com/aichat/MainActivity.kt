@@ -15,6 +15,7 @@ import com.aichat.core.ui.theme.AiChatTheme
 import com.aichat.features.chat.ChatScreen
 import com.aichat.features.chatcreate.CreateChatScreen
 import com.aichat.features.chats.ChatsScreen
+import com.aichat.features.chats.MemoryScreen
 import com.aichat.features.profile.ProfileCreateScreen
 import com.aichat.features.profile.ProfileScreen
 import com.aichat.features.settings.SettingsScreen
@@ -61,6 +62,9 @@ fun AiChatApp() {
                     navController.navigate(Screen.CreateProfile.createRoute(firstLaunch = true)) {
                         popUpTo(0) { inclusive = true }
                     }
+                },
+                onNavigateToMemory = {
+                    navController.navigate(Screen.Memory.route)
                 }
             )
         },
@@ -90,9 +94,18 @@ fun AiChatApp() {
         },
         profilesScreen = {
             ProfileScreen(
-                onSelectProfile = { navController.popBackStack() },
+                onSelectProfile = {
+                    navController.navigate(Screen.Chats.route) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                },
                 onShowCreateProfile = { navController.navigate(Screen.CreateProfile.createRoute(firstLaunch = false)) },
                 onBack = { navController.popBackStack() }
+            )
+        },
+        memoryScreen = {
+            MemoryScreen(
+                onNavigateBack = { navController.popBackStack() }
             )
         },
         createProfileScreen = { firstLaunch ->
