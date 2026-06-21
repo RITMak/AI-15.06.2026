@@ -13,7 +13,9 @@ fun AiChatNavGraph(
     chatsScreen: @Composable () -> Unit,
     chatScreen: @Composable (String) -> Unit,
     createChatScreen: @Composable () -> Unit,
-    settingsScreen: @Composable () -> Unit
+    settingsScreen: @Composable () -> Unit,
+    profilesScreen: @Composable () -> Unit,
+    createProfileScreen: @Composable (Boolean) -> Unit
 ) {
     NavHost(
         navController = navController,
@@ -37,6 +39,23 @@ fun AiChatNavGraph(
 
         composable(Screen.Settings.route) {
             settingsScreen()
+        }
+
+        composable(Screen.Profiles.route) {
+            profilesScreen()
+        }
+
+        composable(
+            route = Screen.CreateProfile.route,
+            arguments = listOf(
+                navArgument("firstLaunch") {
+                    type = NavType.BoolType
+                    defaultValue = false
+                }
+            )
+        ) { backStackEntry ->
+            val firstLaunch = backStackEntry.arguments?.getBoolean("firstLaunch") ?: false
+            createProfileScreen(firstLaunch)
         }
     }
 }

@@ -20,7 +20,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.aichat.core.domain.model.ChatDomain
-import com.aichat.core.domain.model.ProfileDomain
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -28,22 +27,18 @@ fun ChatsScreen(
     onChatClick: (String) -> Unit,
     onNavigateToCreateChat: () -> Unit,
     onNavigateToSettings: () -> Unit,
+    onNavigateToProfiles: () -> Unit,
+    onNavigateToCreateProfile: () -> Unit = onNavigateToProfiles,
     viewModel: ChatsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
 
-    var showCreateDialog by remember { mutableStateOf(false) }
-    var showSwitchDialog by remember { mutableStateOf(false) }
-    var showDeleteConfirm by remember { mutableStateOf<ProfileDomain?>(null) }
-
-    val allProfiles = uiState.profiles
-
-    // Gate: если профиля нет — показать диалог создания
-    LaunchedEffect(uiState.activeProfile) {
-        if (uiState.activeProfile == null && !uiState.isLoading) {
-            showCreateDialog = true
+    // Gate: нет профиля — редирект на создание профиля
+    LaunchedEffect(uiState.isInitialized) {
+        if (uiState.isInitialized && uiState.activeProfile == null) {
+            onNavigateToCreateProfile()
         }
     }
 
@@ -69,7 +64,7 @@ fun ChatsScreen(
                     selected = false,
                     onClick = {
                         scope.launch { drawerState.close() }
-                        showSwitchDialog = true
+                        onNavigateToProfiles()
                     }
                 )
                 Divider()
@@ -212,47 +207,6 @@ fun ChatsScreen(
                 }
             },
             onDismiss = { showLtDialog = false }
-        )
-    }
-
-    if (showCreateDialog) {
-        CreateProfileDialog(
-            onDismiss = { showCreateDialog = false },
-            onCreate = { name ->
-                showCreateDialog = false
-                viewModel.createProfile(name)
-            }
-        )
-    }
-
-    if (showSwitchDialog) {
-        SwitchProfileDialog(
-            profiles = allProfiles,
-            activeProfileId = uiState.activeProfile?.id,
-            onSelectProfile = { profileId ->
-                showSwitchDialog = false
-                viewModel.switchProfile(profileId)
-            },
-            onDeleteProfile = { profile ->
-                showSwitchDialog = false
-                showDeleteConfirm = profile
-            },
-            onShowCreateDialog = {
-                showSwitchDialog = false
-                showCreateDialog = true
-            },
-            onDismiss = { showSwitchDialog = false }
-        )
-    }
-
-    showDeleteConfirm?.let { profile ->
-        DeleteProfileConfirmDialog(
-            profileName = profile.name,
-            onConfirm = {
-                showDeleteConfirm = null
-                viewModel.deleteProfile(profile.id)
-            },
-            onDismiss = { showDeleteConfirm = null }
         )
     }
 }

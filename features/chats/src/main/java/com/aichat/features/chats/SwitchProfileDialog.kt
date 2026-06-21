@@ -2,6 +2,8 @@ package com.aichat.features.chats
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
@@ -21,22 +23,28 @@ fun SwitchProfileDialog(
     onShowCreateDialog: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    var selectedProfileId by remember { mutableStateOf(activeProfileId) }
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Выберите профиль") },
         text = {
-            Column {
-                profiles.forEach { profile ->
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 300.dp)
+            ) {
+                items(profiles, key = { it.id }) { profile ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { onSelectProfile(profile.id) }
+                            .clickable { selectedProfileId = profile.id }
                             .padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         RadioButton(
-                            selected = profile.id == activeProfileId,
-                            onClick = { onSelectProfile(profile.id) }
+                            selected = profile.id == selectedProfileId,
+                            onClick = { selectedProfileId = profile.id }
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
@@ -44,32 +52,42 @@ fun SwitchProfileDialog(
                             modifier = Modifier.weight(1f),
                             style = MaterialTheme.typography.bodyLarge
                         )
-                        IconButton(onClick = { onDeleteProfile(profile) }) {
-                            Icon(
-                                Icons.Default.Delete,
-                                contentDescription = "Удалить профиль",
-                                tint = MaterialTheme.colorScheme.error
-                            )
+                        if (profiles.size > 1) {
+                            IconButton(onClick = { onDeleteProfile(profile) }) {
+                                Icon(
+                                    Icons.Default.Delete,
+                                    contentDescription = "Удалить профиль",
+                                    tint = MaterialTheme.colorScheme.error
+                                )
+                            }
                         }
                     }
                 }
-                Spacer(modifier = Modifier.height(8.dp))
-                TextButton(
-                    onClick = {
-                        onDismiss()
-                        onShowCreateDialog()
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = null)
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Создать новый профиль")
+                item {
+                    TextButton(
+                        onClick = { onShowCreateDialog() },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = null)
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Создать новый профиль")
+                    }
                 }
             }
         },
         confirmButton = {
+            TextButton(
+                onClick = {
+                    selectedProfileId?.let { onSelectProfile(it) }
+                },
+                enabled = selectedProfileId != null
+            ) {
+                Text("Выбрать профиль")
+            }
+        },
+        dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Закрыть")
+                Text("Отмена")
             }
         }
     )

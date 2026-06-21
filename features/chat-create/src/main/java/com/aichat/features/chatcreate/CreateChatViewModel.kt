@@ -66,7 +66,7 @@ class CreateChatViewModel @Inject constructor(
             selectedProvider = provider,
             models = emptyList(),
             selectedModelForCreate = null,
-            isDropdownExpanded = false,
+            isModelDropdownExpanded = false,
             error = null
         )
         loadModels()
@@ -76,25 +76,35 @@ class CreateChatViewModel @Inject constructor(
         _uiState.value = _uiState.value.copy(
             filter = filter,
             selectedModelForCreate = null,
-            isDropdownExpanded = false
+            isModelDropdownExpanded = false
         )
     }
 
     fun selectModelForCreate(model: AiModelDomain) {
         _uiState.value = _uiState.value.copy(
             selectedModelForCreate = model,
-            isDropdownExpanded = false
+            isModelDropdownExpanded = false
         )
     }
 
-    fun toggleDropdown() {
+    fun toggleModelDropdown() {
         _uiState.value = _uiState.value.copy(
-            isDropdownExpanded = !_uiState.value.isDropdownExpanded
+            isModelDropdownExpanded = !_uiState.value.isModelDropdownExpanded
         )
     }
 
-    fun dismissDropdown() {
-        _uiState.value = _uiState.value.copy(isDropdownExpanded = false)
+    fun dismissModelDropdown() {
+        _uiState.value = _uiState.value.copy(isModelDropdownExpanded = false)
+    }
+
+    fun toggleTaskDropdown() {
+        _uiState.value = _uiState.value.copy(
+            isTaskDropdownExpanded = !_uiState.value.isTaskDropdownExpanded
+        )
+    }
+
+    fun dismissTaskDropdown() {
+        _uiState.value = _uiState.value.copy(isTaskDropdownExpanded = false)
     }
 
     fun selectWorkingMemory(memory: WorkingMemoryDomain?) {
@@ -149,7 +159,7 @@ class CreateChatViewModel @Inject constructor(
                     models = models,
                     isLoading = false,
                     selectedModelForCreate = null,
-                    isDropdownExpanded = false
+                    isModelDropdownExpanded = false
                 )
                 val afterSaveCount = _uiState.value.models.size
                 val free = models.count { it.isFree }

@@ -127,10 +127,10 @@ fun CreateChatScreen(
                 val selectedModel = uiState.selectedModelForCreate
 
                 ExposedDropdownMenuBox(
-                    expanded = uiState.isDropdownExpanded,
+                    expanded = uiState.isModelDropdownExpanded,
                     onExpandedChange = {
                         if (!uiState.isLoading) {
-                            viewModel.toggleDropdown()
+                            viewModel.toggleModelDropdown()
                         }
                     }
                 ) {
@@ -145,7 +145,7 @@ fun CreateChatScreen(
                         placeholder = { Text("Выберите модель") },
                         trailingIcon = {
                             Icon(
-                                imageVector = if (uiState.isDropdownExpanded)
+                                imageVector = if (uiState.isModelDropdownExpanded)
                                     Icons.Default.KeyboardArrowUp
                                 else
                                     Icons.Default.KeyboardArrowDown,
@@ -161,8 +161,8 @@ fun CreateChatScreen(
                     )
 
                     ExposedDropdownMenu(
-                        expanded = uiState.isDropdownExpanded,
-                        onDismissRequest = { viewModel.dismissDropdown() }
+                        expanded = uiState.isModelDropdownExpanded,
+                        onDismissRequest = { viewModel.dismissModelDropdown() }
                     ) {
                         if (filteredModels.isEmpty()) {
                             DropdownMenuItem(
@@ -224,12 +224,12 @@ fun CreateChatScreen(
             ) {
                 val selectedTask = uiState.selectedWorkingMemory
 
-                if (uiState.workingMemories.isNotEmpty()) {
-                    ExposedDropdownMenuBox(
-                        expanded = uiState.isDropdownExpanded,
+            if (uiState.workingMemories.isNotEmpty()) {
+                ExposedDropdownMenuBox(
+                        expanded = uiState.isTaskDropdownExpanded,
                         onExpandedChange = {
                             if (!uiState.isLoading) {
-                                viewModel.toggleDropdown()
+                                viewModel.toggleTaskDropdown()
                             }
                         }
                     ) {
@@ -249,14 +249,14 @@ fun CreateChatScreen(
                                 ),
                             trailingIcon = {
                                 Icon(
-                                    if (uiState.isDropdownExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                                    if (uiState.isTaskDropdownExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
                                     contentDescription = "Select task"
                                 )
                             }
                         )
                         ExposedDropdownMenu(
-                            expanded = uiState.isDropdownExpanded,
-                            onDismissRequest = { viewModel.dismissDropdown() }
+                            expanded = uiState.isTaskDropdownExpanded,
+                            onDismissRequest = { viewModel.dismissTaskDropdown() }
                         ) {
                             uiState.workingMemories.forEach { memory ->
                                 DropdownMenuItem(
@@ -270,7 +270,7 @@ fun CreateChatScreen(
                                     },
                                     onClick = {
                                         viewModel.selectWorkingMemory(memory)
-                                        viewModel.dismissDropdown()
+                                        viewModel.dismissTaskDropdown()
                                     }
                                 )
                             }

@@ -15,6 +15,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
 import javax.inject.Inject
@@ -33,27 +35,34 @@ class ChatsViewModel @Inject constructor(
     val uiState: StateFlow<ChatsUiState> = _uiState.asStateFlow()
 
     init {
-        observeProfile()
-        observeProfiles()
+        observeData()
     }
 
-    private fun observeProfiles() {
+    private fun observeData() {
         viewModelScope.launch {
-            profileRepository.getAllProfiles().collect { profiles ->
-                _uiState.value = _uiState.value.copy(profiles = profiles)
+            combine(
+                profileRepository.getAllProfiles(),
+                profileRepository.getActiveProfile()
+            ) { profiles, activeProfile ->
+                profiles to activeProfile
+            }.collect { (profiles, activeProfile) ->
+                _uiState.update { current ->
+                    current.copy(
+                        profiles = profiles,
+                        activeProfile = activeProfile,
+                        isSwitchingProfile = false,
+                        isInitialized = true
+                    )
+                }
             }
         }
-    }
 
-    private fun observeProfile() {
         viewModelScope.launch {
             profileRepository.getActiveProfile().collect { profile ->
-                _uiState.value = _uiState.value.copy(activeProfile = profile)
-                if (profile != null) {
-                    loadChats(profile.id)
-                    observeWorkingMemories(profile.id)
-                    observeLongTermMemories(profile.id)
-                }
+                val id = profile?.id ?: return@collect
+                loadChats(id)
+                observeWorkingMemories(id)
+                observeLongTermMemories(id)
             }
         }
     }
@@ -99,11 +108,13 @@ class ChatsViewModel @Inject constructor(
 
     fun createProfile(name: String) {
         viewModelScope.launch {
-            profileRepository.createProfile(name)
+            val created = profileRepository.createProfile(name)
+            profileRepository.setActiveProfile(created.id)
         }
     }
 
     fun switchProfile(profileId: String) {
+        _uiState.value = _uiState.value.copy(isSwitchingProfile = true)
         viewModelScope.launch {
             profileRepository.setActiveProfile(profileId)
         }

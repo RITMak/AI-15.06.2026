@@ -198,9 +198,9 @@ fun ChatScreen(
                             },
                             modifier = Modifier.weight(1f),
                             placeholder = { Text("Сообщение...") },
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                             shape = RoundedCornerShape(24.dp),
                             enabled = !uiState.isLoading,
-                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                             keyboardActions = KeyboardActions(
                                 onSend = {
                                     if (inputText.isNotBlank() && !uiState.isLoading) {

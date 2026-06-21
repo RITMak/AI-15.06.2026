@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -37,6 +38,7 @@ fun WorkingMemoryDialog(
                     onValueChange = { title = it },
                     label = { Text("Название задачи") },
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions.Default,
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(Modifier.height(8.dp))
@@ -46,6 +48,7 @@ fun WorkingMemoryDialog(
                     label = { Text("Описание") },
                     minLines = 3,
                     maxLines = 5,
+                    keyboardOptions = KeyboardOptions.Default,
                     modifier = Modifier.fillMaxWidth()
                 )
             }

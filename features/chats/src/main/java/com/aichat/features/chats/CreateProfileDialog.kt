@@ -9,12 +9,13 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun CreateProfileDialog(
     onDismiss: () -> Unit,
-    onCreate: (String) -> Unit
+    onCreate: (String) -> Unit,
+    dismissable: Boolean = true
 ) {
     var name by remember { mutableStateOf("") }
 
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { if (dismissable) onDismiss() },
         title = { Text("Создать профиль") },
         text = {
             OutlinedTextField(
@@ -34,8 +35,10 @@ fun CreateProfileDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Отмена")
+            if (dismissable) {
+                TextButton(onClick = onDismiss) {
+                    Text("Отмена")
+                }
             }
         }
     )

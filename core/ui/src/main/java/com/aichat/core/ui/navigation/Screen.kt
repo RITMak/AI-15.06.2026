@@ -7,4 +7,8 @@ sealed class Screen(val route: String) {
     }
     data object CreateChat : Screen("create-chat")
     data object Settings : Screen("settings")
+    data object Profiles : Screen("profiles")
+    data object CreateProfile : Screen("create-profile?firstLaunch={firstLaunch}") {
+        fun createRoute(firstLaunch: Boolean = false) = "create-profile?firstLaunch=$firstLaunch"
+    }
 }

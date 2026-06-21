@@ -10,6 +10,8 @@ data class ChatsUiState(
     val activeProfile: ProfileDomain? = null,
     val profiles: List<ProfileDomain> = emptyList(),
     val isLoading: Boolean = false,
+    val isSwitchingProfile: Boolean = false,
+    val isInitialized: Boolean = false,
     val workingMemories: List<WorkingMemoryDomain> = emptyList(),
     val longTermMemories: List<LongTermMemoryDomain> = emptyList(),
     val showMemoryDialog: Boolean = false

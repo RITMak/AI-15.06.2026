@@ -79,6 +79,7 @@ dependencies {
     implementation(project(":features:models"))
     implementation(project(":features:chat-create"))
     implementation(project(":features:settings"))
+    implementation(project(":features:profile"))
 
     // Compose BOM
     implementation(platform(libs.compose.bom))

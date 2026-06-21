@@ -13,8 +13,10 @@ import com.aichat.core.ui.navigation.AiChatNavGraph
 import com.aichat.core.ui.navigation.Screen
 import com.aichat.core.ui.theme.AiChatTheme
 import com.aichat.features.chat.ChatScreen
-import com.aichat.features.chats.ChatsScreen
 import com.aichat.features.chatcreate.CreateChatScreen
+import com.aichat.features.chats.ChatsScreen
+import com.aichat.features.profile.ProfileCreateScreen
+import com.aichat.features.profile.ProfileScreen
 import com.aichat.features.settings.SettingsScreen
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -51,6 +53,14 @@ fun AiChatApp() {
                 },
                 onNavigateToSettings = {
                     navController.navigate(Screen.Settings.route)
+                },
+                onNavigateToProfiles = {
+                    navController.navigate(Screen.Profiles.route)
+                },
+                onNavigateToCreateProfile = {
+                    navController.navigate(Screen.CreateProfile.createRoute(firstLaunch = true)) {
+                        popUpTo(0) { inclusive = true }
+                    }
                 }
             )
         },
@@ -75,6 +85,35 @@ fun AiChatApp() {
                 onBack = { navController.popBackStack() },
                 onClearHistory = {
                     navController.popBackStack(Screen.Chats.route, inclusive = false)
+                }
+            )
+        },
+        profilesScreen = {
+            ProfileScreen(
+                onSelectProfile = { navController.popBackStack() },
+                onShowCreateProfile = { navController.navigate(Screen.CreateProfile.createRoute(firstLaunch = false)) },
+                onBack = { navController.popBackStack() }
+            )
+        },
+        createProfileScreen = { firstLaunch ->
+            ProfileCreateScreen(
+                onProfileCreated = {
+                    if (firstLaunch) {
+                        navController.navigate(Screen.Chats.route) {
+                            popUpTo(0) { inclusive = true }
+                        }
+                    } else {
+                        navController.popBackStack()
+                    }
+                },
+                onBack = {
+                    if (firstLaunch) {
+                        navController.navigate(Screen.Chats.route) {
+                            popUpTo(0) { inclusive = true }
+                        }
+                    } else {
+                        navController.popBackStack()
+                    }
                 }
             )
         }
